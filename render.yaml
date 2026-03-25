@@ -1,0 +1,44 @@
+services:
+  # ── Web Service (streaming backend) ─────────────────────────────────────────
+  - type: web
+    name: videostream-server
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false          # set manually in Render dashboard
+      - key: DB_PATH
+        value: /data/db.json
+      - key: PORT
+        value: 8000
+      - key: BASE_URL
+        sync: false          # set to your Render URL after first deploy
+    disk:
+      name: video-db
+      mountPath: /data
+      sizeGB: 1
+
+  # ── Background Worker (Pyrogram bot) ────────────────────────────────────────
+  - type: worker
+    name: videostream-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: CHANNEL_ID
+        sync: false
+      - key: BASE_URL
+        sync: false          # same Render URL as above
+      - key: DB_PATH
+        value: /data/db.json
+    disk:
+      name: video-db
+      mountPath: /data
+      sizeGB: 1
